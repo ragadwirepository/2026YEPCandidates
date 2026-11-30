@@ -28,155 +28,104 @@
       -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0.25), rgba(0,0,0,0.85));
       pointer-events: none;
     }
-
-    .sscasn-glow-left {
-      position: absolute;
-      width: 340px;
-      height: 340px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.08);
-      top: -120px;
-      right: -80px;
-      pointer-events: none;
-    }
   </style>
 </head>
-<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="text-slate-800 antialiased min-h-screen flex flex-col w-full">
 
-  <header class="sscasn-hero text-white shadow-md">
-    <div class="sscasn-glow-left"></div>
-
-    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <nav class="flex items-center justify-between py-4 border-b border-white/15">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-lg bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center font-extrabold tracking-tight text-sm">
-            YEP
-          </div>
-          <div>
-            <div class="font-extrabold text-lg leading-none tracking-wide">YEP 2026</div>
-            <div class="text-[11px] text-sky-100/90 mt-0.5">Portal Data &amp; Verifikasi Sertifikat Kandidat</div>
-          </div>
+  <header class="sscasn-hero text-white shadow-md w-full">
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-white/15 border border-white/20 text-sky-50 mb-2">
+            Rekapitulasi Kandidat Terdaftar
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Database Calon YEP 2026</h1>
+          <p class="text-xs sm:text-sm text-sky-100/90 mt-1 max-w-2xl">
+            Pantau data nama, NIP, latar belakang pendidikan, pekerjaan saat ini, akses langsung sertifikat peserta, dan klik tombol Input untuk membuka halaman penilaian.
+          </p>
         </div>
 
-        <div class="flex items-center gap-2.5">
-          <a href="https://ragadwirepository.github.io/YEP2026input/index.html"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/15 hover:bg-white/25 border border-white/25 text-white rounded-md text-xs sm:text-sm font-semibold transition">
-            Halaman Input
-          </a>
-          <button type="button" onclick="fetchData()" class="inline-flex items-center gap-2 px-4 py-2 bg-white text-[#0c6796] hover:bg-sky-50 rounded-md text-xs sm:text-sm font-semibold transition shadow-sm cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-            </svg>
-            Refresh Data
-          </button>
+        <div class="bg-white text-slate-900 rounded-xl px-5 py-3.5 shadow-md border border-white/40 shrink-0 min-w-[175px]">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Total Kandidat</div>
+          <div id="totalCandidates" class="text-2xl sm:text-3xl font-extrabold text-[#0b5c8a] leading-tight mt-0.5">0</div>
         </div>
-      </nav>
-
-      <div class="py-8 sm:py-10 max-w-3xl">
-        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-white/15 border border-white/20 text-sky-50 mb-3">
-          Rekapitulasi Kandidat Terdaftar
-        </span>
-        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-          Database Calon YEP 2026
-        </h1>
-        <p class="text-sm sm:text-base text-sky-100/95 mt-2 leading-relaxed">
-          Pantau data nama, NIP, latar belakang pendidikan, pekerjaan saat ini, akses langsung sertifikat peserta, dan klik tombol Input untuk membuka halaman penilaian.
-        </p>
       </div>
     </div>
   </header>
 
-  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 -mt-5 pb-10">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-      <div class="bg-white rounded-lg border border-slate-200/90 border-t-4 border-t-[#0e78a8] p-5 shadow-sm">
-        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Kandidat</p>
-        <p id="statTotal" class="text-3xl font-extrabold text-[#0b5c8a] mt-1.5">-</p>
-        <p class="text-xs text-slate-400 mt-1">Seluruh entri data calon peserta</p>
+    <!-- 5 Urutan Peserta dengan Nilai Tertinggi (Rata-rata 3 Juri) -->
+    <section class="bg-white rounded-xl border border-slate-200/90 p-4 sm:p-5 shadow-xs">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5">
+        <div>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-800">5 Urutan Peserta Nilai Tertinggi</h2>
+          <p class="text-xs text-slate-500">Diurutkan otomatis dari rata-rata nilai 3 juri pada sheet Hasil Penjurian.</p>
+        </div>
       </div>
 
-      <div class="bg-white rounded-lg border border-slate-200/90 border-t-4 border-t-emerald-600 p-5 shadow-sm">
-        <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Sertifikat Tersedia</p>
-        <p id="statCertReady" class="text-3xl font-extrabold text-emerald-600 mt-1.5">-</p>
-        <p class="text-xs text-slate-400 mt-1">Tautan sertifikat siap dibuka</p>
+      <div id="top5Container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-400">Memuat peringkat...</div>
+      </div>
+    </section>
+
+    <!-- Pencarian & Filter + Tabel Kandidat -->
+    <section class="bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#f8fbfd]">
+        <input type="text" id="searchInput" oninput="filterCandidates()"
+          placeholder="Cari Name, NIP, Education, atau Job..."
+          class="w-full sm:max-w-sm px-3.5 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:border-[#0e78a8]">
+
+        <select id="certFilter" onchange="filterCandidates()"
+          class="px-3.5 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm bg-white font-medium text-slate-700 focus:outline-none focus:border-[#0e78a8]">
+          <option value="all">Semua Status Sertifikat</option>
+          <option value="has">Sertifikat Tersedia</option>
+          <option value="none">Belum Ada Sertifikat</option>
+        </select>
       </div>
 
-      <div class="bg-white rounded-lg border border-slate-200/90 border-t-4 border-t-amber-500 p-5 shadow-sm">
-        <p class="text-xs font-bold uppercase tracking-wider text-amber-700">Belum Ada Sertifikat</p>
-        <p id="statCertEmpty" class="text-3xl font-extrabold text-amber-600 mt-1.5">-</p>
-        <p class="text-xs text-slate-400 mt-1">Belum melampirkan tautan sertifikat</p>
-      </div>
-    </div>
-
-    <div class="bg-white p-4 rounded-t-lg border border-b-0 border-slate-200/90 flex flex-col sm:flex-row gap-3 justify-between items-center">
-      <div class="relative w-full sm:w-96">
-        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-[#0e78a8]">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-          </svg>
-        </span>
-        <input type="text" id="searchInput" placeholder="Cari Name, NIP, Education, atau Job..."
-          class="w-full pl-9 pr-4 py-2 bg-[#f8fbfd] border border-slate-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#1997b5]/25 focus:border-[#0e78a8] transition">
-      </div>
-
-      <select id="certFilter" class="w-full sm:w-auto px-3.5 py-2 bg-[#f8fbfd] border border-slate-200 rounded-md text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#1997b5]/25 focus:border-[#0e78a8]">
-        <option value="all">Semua Status Sertifikat</option>
-        <option value="available">Sertifikat Tersedia</option>
-        <option value="unavailable">Belum Ada Sertifikat</option>
-      </select>
-    </div>
-
-    <div class="bg-white border border-slate-200/90 rounded-b-lg shadow-sm overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
           <thead>
-            <tr class="bg-[#0e78a8] text-white text-xs font-bold uppercase tracking-wider">
-              <th class="py-3.5 px-4 w-16 text-center">No</th>
-              <th class="py-3.5 px-4">Name</th>
-              <th class="py-3.5 px-4">NIP</th>
-              <th class="py-3.5 px-4">Education</th>
-              <th class="py-3.5 px-4">Job</th>
-              <th class="py-3.5 px-4 text-center w-36">Sertifikat</th>
-              <th class="py-3.5 px-4 text-center w-32">Input</th>
+            <tr class="bg-[#0e78a8] text-white font-bold uppercase text-xs tracking-wider">
+              <th class="py-3 px-4 w-14 text-center">No</th>
+              <th class="py-3 px-4">Name</th>
+              <th class="py-3 px-4">NIP</th>
+              <th class="py-3 px-4">Education</th>
+              <th class="py-3 px-4">Job</th>
+              <th class="py-3 px-4 text-center">Sertifikat</th>
+              <th class="py-3 px-4 text-center">Input</th>
             </tr>
           </thead>
-          <tbody id="tableBody" class="divide-y divide-slate-100 text-sm">
+          <tbody id="candidateTableBody" class="divide-y divide-slate-200">
             <tr>
-              <td colspan="7" class="py-12 text-center text-slate-400">
-                <div class="inline-block animate-spin rounded-full h-6 w-6 border-2 border-slate-200 border-t-[#0e78a8] mb-2"></div>
-                <p>Memuat data dari spreadsheet...</p>
-              </td>
+              <td colspan="7" class="py-8 px-4 text-center text-slate-400">Memuat data kandidat...</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <div class="px-4 py-3 bg-[#f8fbfd] border-t border-slate-200/80 text-xs font-medium text-slate-500 flex justify-between items-center">
-        <span id="showingInfo">Menampilkan 0 data</span>
-        <span class="text-[#0e78a8] font-semibold">YEP 2026</span>
+      <div class="px-4 sm:px-5 py-3 bg-[#f8fbfd] border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+        <span id="tableCountInfo">Menampilkan 0 dari 0 data</span>
+        <span class="font-semibold text-[#0b5c8a]">YEP 2026</span>
       </div>
-    </div>
+    </section>
 
   </main>
 
-  <footer class="bg-[#0b5c8a] text-sky-100/90 text-xs py-4">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2">
-      <span>Dashboard Calon YEP 2026</span>
-      <span>Terhubung dengan Google Sheets &amp; Google Apps Script</span>
-    </div>
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
+    Dashboard Calon YEP 2026 &middot; Terhubung dengan Google Sheets &amp; Google Apps Script
   </footer>
 
   <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzgO5zVCyqC5x9Dxqrigyay8p5mAV0jlGokAAXfm3q7O6nXQjDCAAr4n0ULVJ5Og9tf/exec';
-    const PENILAIAN_PAGE_URL = 'https://ragadwirepository.github.io/YEP2026input/index.html';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyZVeHOlJtPJGD0aFkzXjDtTY3fNVd9U7lmHxhsLLIHx-urAxw1SRtZSk1Pf4a5RzQt/exec';
+    const INPUT_PAGE_URL = 'https://ragadwirepository.github.io/YEP2026input/';
     const SELECTED_CANDIDATE_KEY = 'yep2026_selected_candidate';
 
-    let allData = [];
-    const tableBody = document.getElementById('tableBody');
-    const searchInput = document.getElementById('searchInput');
-    const certFilter = document.getElementById('certFilter');
+    let allCandidates = [];
+    let top5Ranking = [];
 
-    function pickValue(obj, keys, fallback = '') {
+    function pickField(obj, keys, fallback = '-') {
       if (!obj || typeof obj !== 'object') return fallback;
       for (const k of keys) {
         if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') {
@@ -186,164 +135,154 @@
       return fallback;
     }
 
-    function normalizeRow(item, idx) {
-      const no = pickValue(item, ['no', 'No', 'NO'], String(idx + 1));
-      const name = pickValue(item, ['name', 'Name', 'NAME', 'Nama', 'nama', 'Nama Lengkap', 'Full Name'], '-');
-      const nip = pickValue(item, ['nip', 'NIP', 'Nip'], '-');
-      const education = pickValue(item, ['education', 'Education', 'Pendidikan', 'pendidikan'], '-');
-      const job = pickValue(item, ['job', 'Job', 'Pekerjaan', 'pekerjaan', 'Jabatan'], '-');
-      const certificate = pickValue(item, ['certificate', 'Certificate', 'Sertifikat', 'sertifikat', 'Link Sertifikat'], '');
-
-      return {
-        ...item,
-        _index: idx,
-        no,
-        name,
-        nip,
-        education,
-        job,
-        certificate: certificate || null
-      };
+    function formatScore(val) {
+      if (val === null || val === undefined || val === '' || isNaN(Number(val))) return '-';
+      return Number(val).toFixed(2).replace('.', ',');
     }
 
-    async function fetchData() {
-      tableBody.innerHTML = `
-        <tr>
-          <td colspan="7" class="py-12 text-center text-slate-400">
-            <div class="inline-block animate-spin rounded-full h-6 w-6 border-2 border-slate-200 border-t-[#0e78a8] mb-2"></div>
-            <p>Memuat data dari spreadsheet...</p>
-          </td>
-        </tr>
-      `;
+    function renderTop5() {
+      const box = document.getElementById('top5Container');
+      const items = Array.from({ length: 5 }, (_, idx) => top5Ranking[idx] || null);
 
-      try {
-        const response = await fetch(SCRIPT_URL);
-        const json = await response.json();
+      box.innerHTML = items.map((item, idx) => {
+        const rankNum = idx + 1;
+        const badgeStyle = rankNum === 1
+          ? 'bg-amber-400 text-slate-900'
+          : (rankNum <= 3 ? 'bg-[#0e78a8] text-white' : 'bg-slate-200 text-slate-700');
 
-        const rawList = Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : []);
-        if (json.status && json.status !== 'success' && !Array.isArray(json.data)) {
-          throw new Error(json.message || 'Gagal mengambil data');
+        if (!item) {
+          return `
+            <div class="p-3.5 rounded-lg border border-dashed border-slate-200 bg-slate-50/60 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded text-[11px] font-extrabold ${badgeStyle}">#${rankNum}</span>
+                <span class="text-xs font-bold text-slate-400">-</span>
+              </div>
+              <div class="text-xs font-medium text-slate-400 mt-2.5">Belum ada nilai</div>
+            </div>
+          `;
         }
 
-        allData = rawList.map((item, idx) => normalizeRow(item, idx));
-        updateStats(allData);
-        renderTable(allData);
-      } catch (err) {
-        tableBody.innerHTML = `
-          <tr>
-            <td colspan="7" class="py-10 text-center text-rose-600">
-              <p class="font-semibold">Terjadi kesalahan saat memuat data</p>
-              <p class="text-xs text-slate-400 mt-1">${escapeHtml(err.message)}</p>
-            </td>
-          </tr>
+        return `
+          <div class="p-3.5 rounded-lg border border-slate-200 bg-[#f8fbfd] flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded text-[11px] font-extrabold ${badgeStyle}">Rank #${rankNum}</span>
+              <span class="text-xs font-extrabold text-[#0b5c8a]">Rata-rata: ${formatScore(item.avg)}</span>
+            </div>
+            <div class="font-bold text-sm text-slate-800 mt-2 truncate" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
+          </div>
         `;
-      }
+      }).join('');
     }
 
-    function updateStats(data) {
-      const total = data.length;
-      const ready = data.filter(item => Boolean(item.certificate)).length;
-      const empty = total - ready;
+    function renderTable(list) {
+      const tbody = document.getElementById('candidateTableBody');
+      document.getElementById('tableCountInfo').textContent = `Menampilkan ${list.length} dari ${allCandidates.length} data`;
 
-      document.getElementById('statTotal').textContent = total;
-      document.getElementById('statCertReady').textContent = ready;
-      document.getElementById('statCertEmpty').textContent = empty;
-    }
-
-    function goToInput(index) {
-      const candidate = allData[index] || {};
-      try {
-        sessionStorage.setItem(SELECTED_CANDIDATE_KEY, JSON.stringify(candidate));
-      } catch {}
-
-      const params = new URLSearchParams({
-        no: String(candidate.no || (index + 1)),
-        name: String(candidate.name || ''),
-        nip: String(candidate.nip || ''),
-        education: String(candidate.education || ''),
-        job: String(candidate.job || ''),
-        certificate: String(candidate.certificate || '')
-      });
-
-      window.location.href = `${PENILAIAN_PAGE_URL}?${params.toString()}`;
-    }
-
-    function renderTable(data) {
-      document.getElementById('showingInfo').textContent = `Menampilkan ${data.length} dari ${allData.length} data`;
-
-      if (data.length === 0) {
-        tableBody.innerHTML = `
+      if (!list.length) {
+        tbody.innerHTML = `
           <tr>
-            <td colspan="7" class="py-10 text-center text-slate-400">
-              Tidak ada data yang cocok dengan pencarian atau filter Anda.
-            </td>
+            <td colspan="7" class="py-8 px-4 text-center text-slate-400">Tidak ada data peserta yang sesuai.</td>
           </tr>
         `;
         return;
       }
 
-      tableBody.innerHTML = data.map(row => {
-        const certButton = row.certificate
-          ? `<a href="${escapeHtml(row.certificate)}" target="_blank" rel="noopener noreferrer"
-               class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0e78a8] hover:bg-[#09597d] text-white rounded-md text-xs font-semibold transition shadow-2xs">
-               Lihat
-             </a>`
-          : `<span class="inline-block px-2.5 py-1 bg-slate-100 text-slate-400 rounded-md text-xs font-medium">Tidak ada</span>`;
+      tbody.innerHTML = list.map((c, index) => {
+        const no = pickField(c, ['no', 'No'], String(index + 1));
+        const name = pickField(c, ['name', 'Name', 'Nama'], '-');
+        const nip = pickField(c, ['nip', 'NIP'], '-');
+        const education = pickField(c, ['education', 'Education'], '-');
+        const job = pickField(c, ['job', 'Job'], '-');
+        const cert = c.certificate && String(c.certificate).trim() !== '' ? String(c.certificate).trim() : '';
 
-        const inputButton = `
-          <button type="button" onclick="goToInput(${row._index})"
-            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-xs font-bold transition shadow-2xs cursor-pointer">
-            Input
-          </button>
-        `;
+        const certBtn = cert
+          ? `<a href="${escapeHtml(cert)}" target="_blank" rel="noopener noreferrer"
+               class="inline-block px-3 py-1 rounded-md bg-[#0e78a8] hover:bg-[#09597d] text-white text-xs font-bold transition">Lihat</a>`
+          : `<span class="text-xs text-slate-400 italic">Tidak ada</span>`;
+
+        const encodedQuery = new URLSearchParams({
+          no,
+          name,
+          nip,
+          education,
+          job,
+          certificate: cert
+        }).toString();
 
         return `
-          <tr class="hover:bg-[#f2f8fb] transition-colors">
-            <td class="py-3.5 px-4 text-center text-slate-500 font-semibold">${escapeHtml(String(row.no))}</td>
-            <td class="py-3.5 px-4 font-bold text-slate-800">${escapeHtml(row.name)}</td>
-            <td class="py-3.5 px-4 text-slate-600 font-mono text-xs">${escapeHtml(row.nip)}</td>
-            <td class="py-3.5 px-4 text-slate-600">${escapeHtml(row.education)}</td>
-            <td class="py-3.5 px-4 text-slate-600">${escapeHtml(row.job)}</td>
-            <td class="py-3.5 px-4 text-center">${certButton}</td>
-            <td class="py-3.5 px-4 text-center">${inputButton}</td>
+          <tr class="hover:bg-[#f8fbfd]">
+            <td class="py-3 px-4 text-center font-semibold text-slate-600">${escapeHtml(no)}</td>
+            <td class="py-3 px-4 font-bold text-slate-800">${escapeHtml(name)}</td>
+            <td class="py-3 px-4 font-mono text-xs text-slate-600">${escapeHtml(nip)}</td>
+            <td class="py-3 px-4 text-slate-700">${escapeHtml(education)}</td>
+            <td class="py-3 px-4 text-slate-700">${escapeHtml(job)}</td>
+            <td class="py-3 px-4 text-center">${certBtn}</td>
+            <td class="py-3 px-4 text-center">
+              <a href="${INPUT_PAGE_URL}?${encodedQuery}"
+                onclick="cacheCandidate(${index})"
+                class="inline-block px-3.5 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                Input
+              </a>
+            </td>
           </tr>
         `;
       }).join('');
     }
 
-    function filterData() {
-      const keyword = searchInput.value.toLowerCase().trim();
-      const status = certFilter.value;
+    function cacheCandidate(index) {
+      const item = allCandidates[index];
+      if (item) {
+        try {
+          sessionStorage.setItem(SELECTED_CANDIDATE_KEY, JSON.stringify(item));
+        } catch {}
+      }
+    }
 
-      const filtered = allData.filter(item => {
-        const matchKeyword =
-          (item.name || '').toLowerCase().includes(keyword) ||
-          (item.nip || '').toLowerCase().includes(keyword) ||
-          (item.education || '').toLowerCase().includes(keyword) ||
-          (item.job || '').toLowerCase().includes(keyword);
+    function filterCandidates() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const certMode = document.getElementById('certFilter').value;
 
-        const matchStatus =
-          status === 'all' ||
-          (status === 'available' && Boolean(item.certificate)) ||
-          (status === 'unavailable' && !item.certificate);
+      const filtered = allCandidates.filter(c => {
+        const hasCert = Boolean(c.certificate && String(c.certificate).trim() !== '');
+        if (certMode === 'has' && !hasCert) return false;
+        if (certMode === 'none' && hasCert) return false;
 
-        return matchKeyword && matchStatus;
+        if (!q) return true;
+        const hay = [
+          c.no, c.name, c.nip, c.education, c.job
+        ].map(v => String(v || '').toLowerCase()).join(' ');
+        return hay.includes(q);
       });
 
       renderTable(filtered);
     }
 
     function escapeHtml(text) {
-      if (text === null || text === undefined) return '';
       const div = document.createElement('div');
-      div.textContent = String(text);
+      div.textContent = String(text ?? '');
       return div.innerHTML;
     }
 
-    searchInput.addEventListener('input', filterData);
-    certFilter.addEventListener('change', filterData);
+    async function loadDashboard() {
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const json = await res.json();
+        allCandidates = Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : []);
+        top5Ranking = Array.isArray(json.top5) ? json.top5 : [];
 
-    fetchData();
+        document.getElementById('totalCandidates').textContent = String(allCandidates.length);
+        renderTop5();
+        renderTable(allCandidates);
+      } catch (err) {
+        document.getElementById('candidateTableBody').innerHTML = `
+          <tr>
+            <td colspan="7" class="py-8 px-4 text-center text-rose-600">Gagal memuat data: ${escapeHtml(err.message)}</td>
+          </tr>
+        `;
+      }
+    }
+
+    loadDashboard();
   </script>
 </body>
 </html>
