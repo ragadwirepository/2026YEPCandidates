@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Penilaian Kandidat YEP 2026</title>
+  <title>Dashboard 2026 YEP Candidates</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -12,6 +12,7 @@
       background-color: #f4f7fa;
     }
 
+    /* Nuansa biru-toska SSCASN dengan pola titik halus tanpa foto */
     .sscasn-hero {
       background: linear-gradient(115deg, #0b5c8a 0%, #0e78a8 52%, #1997b5 100%);
       position: relative;
@@ -28,441 +29,875 @@
       -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0.25), rgba(0,0,0,0.85));
       pointer-events: none;
     }
+
+    .sscasn-glow-left {
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.08);
+      top: -120px;
+      right: -80px;
+      pointer-events: none;
+    }
+
+    .modal-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .modal-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .modal-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .modal-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
   </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
-  <!-- Header -->
+  <!-- Top Navigation Bar (Gaya SSCASN) -->
   <header class="sscasn-hero text-white shadow-md">
+    <div class="sscasn-glow-left"></div>
+
     <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Baris Navigasi Atas -->
       <nav class="flex flex-wrap items-center justify-between gap-3 py-4 border-b border-white/15">
         <div class="flex items-center gap-3">
-          <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-semibold transition">
-            &larr; Kembali ke Database
-          </a>
+          <div class="w-10 h-10 rounded-lg bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center font-extrabold tracking-tight text-sm">
+            YEP
+          </div>
           <div>
-            <div class="font-extrabold text-base sm:text-lg leading-none tracking-wide">FORM PENILAIAN YEP 2026</div>
-            <div class="text-[11px] text-sky-100/90 mt-0.5">Terhubung ke Spreadsheet Form Penilaian YEP 2026</div>
+            <div class="font-extrabold text-lg leading-none tracking-wide">YEP 2026</div>
+            <div class="text-[11px] text-sky-100/90 mt-0.5">Database</div>
           </div>
         </div>
 
-        <button type="button" onclick="openJudgePickerModal()"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/15 hover:bg-white/25 border border-white/25 text-white rounded-md text-xs font-semibold transition cursor-pointer">
-          <span>Juri Aktif:</span>
-          <span id="activeJudgeBadge" class="px-2 py-0.5 rounded bg-amber-300 text-slate-900 font-extrabold">Belum Dipilih</span>
-        </button>
+        <div class="flex items-center gap-2.5">
+          <button onclick="openJudgePickerModal(null)"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/15 hover:bg-white/25 border border-white/25 text-white rounded-md text-xs font-semibold transition cursor-pointer">
+            <span>Juri Aktif:</span>
+            <span id="activeJudgeBadge" class="px-2 py-0.5 rounded bg-amber-300 text-slate-900 font-extrabold">Belum Dipilih</span>
+          </button>
+
+          <button onclick="fetchData()" class="inline-flex items-center gap-2 px-4 py-2 bg-white text-[#0c6796] hover:bg-sky-50 rounded-md text-xs sm:text-sm font-semibold transition shadow-sm cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+            Refresh Data
+          </button>
+        </div>
       </nav>
 
-      <div class="py-6 sm:py-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <span id="candidateNoTag" class="inline-block px-2.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-white/15 border border-white/20 text-sky-50 mb-2">
-            Peserta #-
-          </span>
-          <h1 id="candidateNameTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight">-</h1>
-          <p id="candidateNipSub" class="text-xs sm:text-sm text-sky-100 font-mono mt-1">NIP: -</p>
-        </div>
-
-        <div id="certLinkBox" class="shrink-0"></div>
+      <!-- Hero Banner -->
+      <div class="py-8 sm:py-10 max-w-3xl">
+        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-white/15 border border-white/20 text-sky-50 mb-3">
+         A centralized portal for the recapitulation and evaluation of registered candidates, enabling organized profile review, credential verification, and structured assessment.
+        </span>
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+          Dashboard Calon YEP 2026
+        </h1>
+        <p class="text-sm sm:text-base text-sky-100/95 mt-2 leading-relaxed">
+          A centralized evaluation platform that enables monitoring of participant profiles—including names, Employee Identification Numbers (NIP), educational backgrounds, and current occupations—alongside certificate verification and role-based score entry for Judge 1, Judge 2, and Judge 3.
+        </p>
       </div>
     </div>
   </header>
 
-  <!-- Main -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <!-- Konten Utama -->
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 -mt-5 pb-10">
 
-    <!-- Info Singkat Peserta -->
-    <div class="bg-white rounded-lg border border-slate-200/90 p-4 sm:p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-      <div class="p-3 rounded bg-slate-50 border border-slate-100">
-        <span class="block text-[11px] font-bold uppercase text-slate-400">Name</span>
-        <span id="detailName" class="font-bold text-slate-800 mt-0.5 block">-</span>
+    <!-- Kartu Statistik -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="bg-white rounded-lg border border-slate-200/90 border-t-4 border-t-[#0e78a8] p-5 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Kandidat</p>
+        <p id="statTotal" class="text-3xl font-extrabold text-[#0b5c8a] mt-1.5">-</p>
+        <p class="text-xs text-slate-400 mt-1">Seluruh entri data calon peserta</p>
       </div>
-      <div class="p-3 rounded bg-slate-50 border border-slate-100">
-        <span class="block text-[11px] font-bold uppercase text-slate-400">NIP</span>
-        <span id="detailNip" class="font-mono font-semibold text-slate-700 mt-0.5 block">-</span>
+
+      <div class="bg-white rounded-lg border border-slate-200/90 border-t-4 border-t-emerald-600 p-5 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Sertifikat Tersedia</p>
+        <p id="statCertReady" class="text-3xl font-extrabold text-emerald-600 mt-1.5">-</p>
+        <p class="text-xs text-slate-400 mt-1">Tautan sertifikat siap dibuka</p>
       </div>
-      <div class="p-3 rounded bg-slate-50 border border-slate-100">
-        <span class="block text-[11px] font-bold uppercase text-slate-400">Education</span>
-        <span id="detailEducation" class="font-medium text-slate-800 mt-0.5 block">-</span>
+
+      <div class="bg-white rounded-lg border border-slate-200/90 border-t-4 border-t-amber-500 p-5 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-amber-700">Belum Ada Sertifikat</p>
+        <p id="statCertEmpty" class="text-3xl font-extrabold text-amber-600 mt-1.5">-</p>
+        <p class="text-xs text-slate-400 mt-1">Belum melampirkan tautan</p>
       </div>
-      <div class="p-3 rounded bg-slate-50 border border-slate-100">
-        <span class="block text-[11px] font-bold uppercase text-slate-400">Professional Job</span>
-        <span id="detailJob" class="font-medium text-slate-800 mt-0.5 block">-</span>
+
+      <div class="bg-white rounded-lg border border-slate-200/90 border-t-4 border-t-indigo-600 p-5 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-indigo-700">Sudah Dinilai</p>
+        <p id="statScored" class="text-3xl font-extrabold text-indigo-600 mt-1.5">-</p>
+        <p class="text-xs text-slate-400 mt-1">Minimal sudah dinilai 1 juri</p>
       </div>
     </div>
 
-    <!-- Form Tabel Penilaian Sesuai Struktur Sheet -->
-    <form id="rubricForm" onsubmit="submitScoreToSheet(event)" class="bg-white rounded-lg border border-slate-300 shadow-sm overflow-hidden">
+    <!-- Bilah Pencarian & Filter -->
+    <div class="bg-white p-4 rounded-t-lg border border-b-0 border-slate-200/90 flex flex-col sm:flex-row gap-3 justify-between items-center">
+      <div class="relative w-full sm:w-96">
+        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-[#0e78a8]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+        </span>
+        <input type="text" id="searchInput" placeholder="Cari Name, NIP, Education, atau Job..."
+          class="w-full pl-9 pr-4 py-2 bg-[#f8fbfd] border border-slate-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#1997b5]/25 focus:border-[#0e78a8] transition">
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5 w-full sm:w-auto">
+        <select id="scoreFilter" class="w-full sm:w-auto px-3.5 py-2 bg-[#f8fbfd] border border-slate-200 rounded-md text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#1997b5]/25 focus:border-[#0e78a8]">
+          <option value="all">Semua Status Nilai</option>
+          <option value="scored">Sudah Dinilai</option>
+          <option value="unscored">Belum Dinilai</option>
+        </select>
+
+        <select id="certFilter" class="w-full sm:w-auto px-3.5 py-2 bg-[#f8fbfd] border border-slate-200 rounded-md text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#1997b5]/25 focus:border-[#0e78a8]">
+          <option value="all">Semua Status Sertifikat</option>
+          <option value="available">Sertifikat Tersedia</option>
+          <option value="unavailable">Belum Ada Sertifikat</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Tabel Data -->
+    <div class="bg-white border border-slate-200/90 rounded-b-lg shadow-sm overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs sm:text-[13px]">
+        <table class="w-full text-left border-collapse">
           <thead>
-            <tr class="bg-[#0e78a8] text-white font-bold">
-              <th rowspan="2" class="py-2.5 px-3 border border-[#09597d] text-center w-14 align-middle">No</th>
-              <th rowspan="2" class="py-2.5 px-4 border border-[#09597d] align-middle">Items</th>
-              <th colspan="5" class="py-1.5 px-2 border border-[#09597d] text-center">Score</th>
-              <th rowspan="2" class="py-2.5 px-2.5 border border-[#09597d] text-center w-20 align-middle">Average</th>
-              <th rowspan="2" class="py-2.5 px-2.5 border border-[#09597d] text-center w-20 align-middle">Bobot</th>
-              <th rowspan="2" class="py-2.5 px-3 border border-[#09597d] text-center w-24 align-middle">
-                <div>Final score</div>
-                <div class="text-[11px] font-extrabold text-amber-200 mt-0.5">100,00</div>
-              </th>
-            </tr>
-            <tr class="bg-[#1286b8] text-white font-bold text-center text-xs">
-              <th class="py-1.5 px-2 border border-[#09597d] w-10">1</th>
-              <th class="py-1.5 px-2 border border-[#09597d] w-10">2</th>
-              <th class="py-1.5 px-2 border border-[#09597d] w-10">3</th>
-              <th class="py-1.5 px-2 border border-[#09597d] w-10">4</th>
-              <th class="py-1.5 px-2 border border-[#09597d] w-10">5</th>
+            <tr class="bg-[#0e78a8] text-white text-xs font-bold uppercase tracking-wider">
+              <th class="py-3.5 px-4 w-16 text-center">No</th>
+              <th class="py-3.5 px-4">Name</th>
+              <th class="py-3.5 px-4">NIP</th>
+              <th class="py-3.5 px-4">Education</th>
+              <th class="py-3.5 px-4">Job</th>
+              <th class="py-3.5 px-4 text-center w-32">Sertifikat</th>
+              <th class="py-3.5 px-4 text-center w-52">Input Nilai</th>
             </tr>
           </thead>
-          <tbody id="rubricBody" class="divide-y divide-slate-200"></tbody>
-          <tfoot>
-            <tr class="bg-slate-100 font-extrabold text-slate-900">
-              <td colspan="7" class="py-3 px-4 border border-slate-300 text-right uppercase tracking-wider text-xs">
-                Total Final Score (Maksimal 100,00)
+          <tbody id="tableBody" class="divide-y divide-slate-100 text-sm">
+            <tr>
+              <td colspan="7" class="py-12 text-center text-slate-400">
+                <div class="inline-block animate-spin rounded-full h-6 w-6 border-2 border-slate-200 border-t-[#0e78a8] mb-2"></div>
+                <p>Memuat data dari spreadsheet...</p>
               </td>
-              <td id="footAvg" class="py-3 px-2 border border-slate-300 text-center text-slate-700">-</td>
-              <td id="footBobot" class="py-3 px-2 border border-slate-300 text-center text-slate-700">100,00</td>
-              <td id="footFinal" class="py-3 px-3 border border-slate-300 text-center text-base text-[#0b5c8a] bg-sky-100/70">0,00</td>
             </tr>
-          </tfoot>
+          </tbody>
         </table>
       </div>
 
-      <!-- Bar Simpan Nilai -->
-      <div class="px-5 py-4 bg-[#f8fbfd] border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="text-xs">
-          <span class="font-bold text-slate-600">Penilai:</span>
-          <span id="statusJudgeText" class="font-extrabold text-[#0b5c8a]">Belum Dipilih</span>
-          <span class="mx-2 text-slate-300">|</span>
-          <span class="font-bold text-slate-600">Final Score:</span>
-          <span id="statusFinalText" class="font-extrabold text-emerald-700 text-sm">0,00</span>
-          <p id="saveStatusMsg" class="text-xs mt-1 hidden"></p>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <a href="index.html" class="px-4 py-2 rounded-md border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs sm:text-sm font-semibold transition">
-            Batal
-          </a>
-          <button type="submit" id="btnSubmitScore"
-            class="inline-flex items-center gap-1.5 px-5 py-2 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition shadow-sm cursor-pointer">
-            Simpan ke Spreadsheet
-          </button>
-        </div>
+      <div class="px-4 py-3 bg-[#f8fbfd] border-t border-slate-200/80 text-xs font-medium text-slate-500 flex justify-between items-center">
+        <span id="showingInfo">Menampilkan 0 data</span>
+        <span class="text-[#0e78a8] font-semibold">YEP 2026</span>
       </div>
-    </form>
+    </div>
 
   </main>
 
-  <!-- Modal Pilih Juri (Juri 1 / Juri 2 / Juri 3) -->
-  <div id="judgePickerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/65 backdrop-blur-xs">
+  <!-- Footer -->
+  <footer class="bg-[#0b5c8a] text-sky-100/90 text-xs py-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2">
+      <span>Dashboard Calon YEP 2026</span>
+      <span>Terhubung dengan Google Sheets &amp; Google Apps Script</span>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: PILIH JURI (JURI 1 / JURI 2 / JURI 3) SEBELUM POPUP DETAIL PESERTA -->
+  <div id="judgeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/65 backdrop-blur-xs">
     <div class="bg-white w-full max-w-md rounded-xl shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="sscasn-hero px-5 py-4 text-white">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-sky-100">Identitas Penilai</span>
-        <h3 class="text-lg font-extrabold mt-0.5">Masuk Sebagai Siapa?</h3>
+      <div class="sscasn-hero px-5 py-4 text-white flex items-center justify-between">
+        <div class="relative z-10">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sky-100">Konfirmasi Peran Penilai</span>
+          <h3 class="text-lg font-extrabold mt-0.5">Masuk Sebagai Siapa?</h3>
+        </div>
+        <button onclick="closeJudgeModal()" class="relative z-10 p-1.5 rounded-lg bg-white/10 hover:bg-white/25 text-white transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
       </div>
-      <div class="p-5 space-y-3">
-        <p class="text-xs text-slate-500">Pilih peran juri sebelum menginput nilai peserta ini.</p>
 
-        <button type="button" onclick="chooseJudge('juri1')"
-          class="w-full flex items-center justify-between p-3.5 rounded-lg border border-slate-200 hover:border-[#0e78a8] hover:bg-sky-50 transition cursor-pointer">
-          <span class="font-extrabold text-sm text-slate-800">Juri 1</span>
-          <span class="px-3 py-1 rounded bg-[#0e78a8] text-white text-xs font-bold">Pilih Juri 1</span>
-        </button>
+      <div class="p-5 space-y-4">
+        <p id="judgeModalSubtitle" class="text-xs text-slate-500 leading-relaxed">
+          Pilih identitas juri untuk membuka detail peserta dan menginput nilai ke kolom juri terkait.
+        </p>
 
-        <button type="button" onclick="chooseJudge('juri2')"
-          class="w-full flex items-center justify-between p-3.5 rounded-lg border border-slate-200 hover:border-[#0e78a8] hover:bg-sky-50 transition cursor-pointer">
-          <span class="font-extrabold text-sm text-slate-800">Juri 2</span>
-          <span class="px-3 py-1 rounded bg-[#0e78a8] text-white text-xs font-bold">Pilih Juri 2</span>
-        </button>
+        <div class="grid grid-cols-1 gap-2.5">
+          <button type="button" onclick="selectJudge('juri1')"
+            class="w-full flex items-center justify-between p-3.5 rounded-lg border border-slate-200 hover:border-[#0e78a8] hover:bg-sky-50/70 transition text-left cursor-pointer group">
+            <div>
+              <div class="font-extrabold text-sm text-slate-800 group-hover:text-[#0b5c8a]">Juri 1</div>
+              <div id="judgePreview_juri1" class="text-xs text-slate-400 mt-0.5">Status nilai peserta: -</div>
+            </div>
+            <span class="px-3 py-1 rounded-md bg-[#0e78a8] text-white text-xs font-bold">Pilih Juri 1</span>
+          </button>
 
-        <button type="button" onclick="chooseJudge('juri3')"
-          class="w-full flex items-center justify-between p-3.5 rounded-lg border border-slate-200 hover:border-[#0e78a8] hover:bg-sky-50 transition cursor-pointer">
-          <span class="font-extrabold text-sm text-slate-800">Juri 3</span>
-          <span class="px-3 py-1 rounded bg-[#0e78a8] text-white text-xs font-bold">Pilih Juri 3</span>
-        </button>
+          <button type="button" onclick="selectJudge('juri2')"
+            class="w-full flex items-center justify-between p-3.5 rounded-lg border border-slate-200 hover:border-[#0e78a8] hover:bg-sky-50/70 transition text-left cursor-pointer group">
+            <div>
+              <div class="font-extrabold text-sm text-slate-800 group-hover:text-[#0b5c8a]">Juri 2</div>
+              <div id="judgePreview_juri2" class="text-xs text-slate-400 mt-0.5">Status nilai peserta: -</div>
+            </div>
+            <span class="px-3 py-1 rounded-md bg-[#0e78a8] text-white text-xs font-bold">Pilih Juri 2</span>
+          </button>
+
+          <button type="button" onclick="selectJudge('juri3')"
+            class="w-full flex items-center justify-between p-3.5 rounded-lg border border-slate-200 hover:border-[#0e78a8] hover:bg-sky-50/70 transition text-left cursor-pointer group">
+            <div>
+              <div class="font-extrabold text-sm text-slate-800 group-hover:text-[#0b5c8a]">Juri 3</div>
+              <div id="judgePreview_juri3" class="text-xs text-slate-400 mt-0.5">Status nilai peserta: -</div>
+            </div>
+            <span class="px-3 py-1 rounded-md bg-[#0e78a8] text-white text-xs font-bold">Pilih Juri 3</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
-  <script>
-    // Ganti URL ini dengan URL Web App Apps Script yang terhubung ke spreadsheet "Form Penilaian YEP 2026"
-    const PENILAIAN_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwcCic6hVPFo8Ilb5cw2IWQQjOKtAvMvlwzFvNTB5s21d5DFz56SXdscC7h5Un7yEPb/exec';
-    const CANDIDATE_CACHE_KEY = 'yep2026_selected_candidate';
+  <!-- MODAL 2: POP-UP DETAIL & INPUT NILAI PESERTA -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white w-full max-w-4xl max-h-[92vh] rounded-xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
 
-    const JUDGE_NAMES = {
+      <!-- Header Modal -->
+      <div class="sscasn-hero px-5 sm:px-6 py-4 text-white flex items-start justify-between gap-4 shrink-0">
+        <div class="relative z-10">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="modalBadgeNo" class="px-2 py-0.5 rounded bg-white/20 text-[11px] font-bold tracking-wider uppercase">Peserta #1</span>
+            <span id="modalJudgeRoleBadge" class="px-2.5 py-0.5 rounded bg-amber-300 text-slate-900 text-[11px] font-extrabold uppercase">Juri 1</span>
+            <button type="button" onclick="switchJudgeFromDetail()" class="text-[11px] underline text-sky-100 hover:text-white cursor-pointer">
+              Ganti Juri
+            </button>
+          </div>
+          <h2 id="modalName" class="text-lg sm:text-xl font-extrabold mt-1 leading-snug">-</h2>
+          <p id="modalNip" class="text-xs text-sky-100 font-mono mt-0.5">NIP: -</p>
+        </div>
+
+        <button onclick="closeDetailModal()" class="relative z-10 p-1.5 rounded-lg bg-white/10 hover:bg-white/25 text-white transition cursor-pointer" title="Tutup">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Body Modal (Scrollable) -->
+      <div class="p-5 sm:p-6 overflow-y-auto modal-scroll space-y-6 flex-1 bg-[#f8fbfd]">
+
+        <!-- Rekap Nilai Semua Juri -->
+        <div class="bg-white rounded-lg border border-slate-200/90 p-4 shadow-2xs">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#0b5c8a] mb-3">Rekap Nilai Tim Juri</h3>
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div id="recapBox_juri1" class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-500">Juri 1</div>
+              <div id="recapVal_juri1" class="text-base font-extrabold text-slate-700 mt-0.5">-</div>
+            </div>
+            <div id="recapBox_juri2" class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-500">Juri 2</div>
+              <div id="recapVal_juri2" class="text-base font-extrabold text-slate-700 mt-0.5">-</div>
+            </div>
+            <div id="recapBox_juri3" class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-500">Juri 3</div>
+              <div id="recapVal_juri3" class="text-base font-extrabold text-slate-700 mt-0.5">-</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kartu Profil Utama -->
+        <div class="bg-white rounded-lg border border-slate-200/90 p-4 sm:p-5 shadow-2xs">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#0b5c8a] mb-3 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#0e78a8]"></span>
+            Profil &amp; Dokumen Kandidat
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <div class="bg-slate-50/80 p-3 rounded-md border border-slate-100">
+              <span class="block text-[11px] font-bold uppercase text-slate-400">Name</span>
+              <span id="infoName" class="font-bold text-slate-800 mt-0.5 block">-</span>
+            </div>
+            <div class="bg-slate-50/80 p-3 rounded-md border border-slate-100">
+              <span class="block text-[11px] font-bold uppercase text-slate-400">NIP</span>
+              <span id="infoNip" class="font-mono font-semibold text-slate-700 mt-0.5 block">-</span>
+            </div>
+            <div class="bg-slate-50/80 p-3 rounded-md border border-slate-100">
+              <span class="block text-[11px] font-bold uppercase text-slate-400">Education</span>
+              <span id="infoEducation" class="font-medium text-slate-800 mt-0.5 block">-</span>
+            </div>
+            <div class="bg-slate-50/80 p-3 rounded-md border border-slate-100">
+              <span class="block text-[11px] font-bold uppercase text-slate-400">Professional Job</span>
+              <span id="infoJob" class="font-medium text-slate-800 mt-0.5 block">-</span>
+            </div>
+            <div class="sm:col-span-2 bg-sky-50/60 p-3 rounded-md border border-sky-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span class="block text-[11px] font-bold uppercase text-[#0e78a8]">Sertifikat Kandidat</span>
+                <span id="infoCertText" class="text-xs text-slate-600 mt-0.5 block">Memeriksa tautan sertifikat...</span>
+              </div>
+              <div id="infoCertAction"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SESI EXPERIENCE -->
+        <div class="bg-white rounded-lg border border-slate-200/90 p-4 sm:p-5 shadow-2xs">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#0b5c8a] flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-sm bg-[#0e78a8]"></span>
+              SESI EXPERIENCE
+            </h3>
+            <span class="text-[11px] font-semibold text-slate-400">7 Pertanyaan</span>
+          </div>
+          <div id="experienceQuestionsContainer" class="space-y-4"></div>
+        </div>
+
+        <!-- SESI MOTIVATION AND COMMITMENT JOINING YEP PROGRAMME -->
+        <div class="bg-white rounded-lg border border-slate-200/90 p-4 sm:p-5 shadow-2xs">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-teal-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-sm bg-teal-600"></span>
+              SESI MOTIVATION AND COMMITMENT JOINING YEP PROGRAMME
+            </h3>
+            <span class="text-[11px] font-semibold text-slate-400">5 Pertanyaan</span>
+          </div>
+          <div id="motivationQuestionsContainer" class="space-y-4"></div>
+        </div>
+
+      </div>
+
+      <!-- Footer Modal: Form Input Nilai Juri Aktif -->
+      <form id="scoreForm" onsubmit="saveCandidateScore(event)" class="bg-white border-t border-slate-200 px-5 sm:px-6 py-4 shrink-0 shadow-[0_-4px_12px_rgba(15,23,42,0.04)]">
+        <div class="flex flex-col md:flex-row md:items-end gap-3">
+          <div class="w-full md:w-48">
+            <label for="inputNilai" class="block text-xs font-extrabold uppercase tracking-wider text-[#0b5c8a] mb-1">
+              Nilai <span id="formJudgeLabel">Juri 1</span> (0-100) <span class="text-rose-500">*</span>
+            </label>
+            <input type="number" id="inputNilai" min="0" max="100" step="0.01" required placeholder="Contoh: 85.5"
+              class="w-full px-3.5 py-2 bg-[#f8fbfd] border border-slate-300 rounded-md text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0e78a8]/30 focus:border-[#0e78a8]">
+          </div>
+
+          <div class="flex-1">
+            <label for="inputCatatan" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+              Catatan Evaluasi (Opsional)
+            </label>
+            <input type="text" id="inputCatatan" placeholder="Tambahkan catatan penilaian..."
+              class="w-full px-3.5 py-2 bg-[#f8fbfd] border border-slate-300 rounded-md text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#0e78a8]/30 focus:border-[#0e78a8]">
+          </div>
+
+          <div class="flex items-center gap-2 justify-end pt-1 md:pt-0">
+            <button type="button" onclick="closeDetailModal()"
+              class="px-4 py-2 rounded-md border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs sm:text-sm font-semibold transition cursor-pointer">
+              Batal
+            </button>
+            <button type="submit" id="btnSaveScore"
+              class="inline-flex items-center gap-1.5 px-5 py-2 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition shadow-sm cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+              Simpan Nilai
+            </button>
+          </div>
+        </div>
+        <p id="saveFeedback" class="text-xs mt-2 hidden"></p>
+      </form>
+
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxmJtMM7yPjh_YCYVBLE2-fjnJXFQ7YW_os7yNQWym3WvMUdFzQlXsEYyOgADXHzsib/exec';
+    const LOCAL_SCORES_KEY = 'yep2026_multijuri_scores_v1';
+
+    const JUDGE_LABELS = {
       juri1: 'Juri 1',
       juri2: 'Juri 2',
       juri3: 'Juri 3'
     };
 
-    const SECTIONS = [
+    let allData = [];
+    let activeCandidateIndex = null;
+    let pendingCandidateIndex = null;
+    let activeJudge = null; // 'juri1' | 'juri2' | 'juri3'
+
+    const tableBody = document.getElementById('tableBody');
+    const searchInput = document.getElementById('searchInput');
+    const certFilter = document.getElementById('certFilter');
+    const scoreFilter = document.getElementById('scoreFilter');
+
+    const EXPERIENCE_QUESTIONS = [
       {
-        no: '1',
-        title: 'ENGLISH CAPABILITY (40%)',
-        weight: 40,
-        items: [
-          { id: '1a', label: 'a. Do you have any English certificate? Please upload', type: 'cert' },
-          { id: '1b', label: 'b. Do you have any experiences in international exposure through study, work, volunteering, exchange programmes, or cross-cultural teamwork? Explain your role', type: 'text' },
-          { id: '1c', label: 'c. Conversation', type: 'text' }
-        ]
+        label: 'Do you have any experiences in international exposure through study, work, volunteering, exchange programmes, or cross-cultural teamwork? Explain your role',
+        keys: ['international_exposure', 'internationalExposure', 'exp_international', 'Do you have any experiences in international exposure through study, work, volunteering, exchange programmes, or cross-cultural teamwork? Explain your role']
       },
       {
-        no: '2',
-        title: 'ORGANIZATIONAL AFFINITY (25%)',
-        weight: 25,
-        items: [
-          { id: '2a', label: 'a. What is your scope of daily work?', type: 'text' },
-          { id: '2b', label: 'b. Do you think it is related to water sector (such as water management, integrated water resources management, or river basin management)? Highlight the affinities', type: 'text' },
-          { id: '2c', label: 'c. Does your organization have any works related to Nature-based Solutions (NbS) and/or Social Inclusion? Explain it', type: 'text' }
-        ]
+        label: 'What is your scope of daily work?',
+        keys: ['scope_of_daily_work', 'scopeOfDailyWork', 'daily_work', 'What is your scope of daily work?']
       },
       {
-        no: '3',
-        title: 'INDIVIDUAL EXPERIENCES (10%)',
-        weight: 10,
-        items: [
-          { id: '3a', label: 'a. Describe your educational background', type: 'text' },
-          { id: '3b', label: 'b. Do you have any engagement in your social community? Explain it', type: 'text' },
-          { id: '3c', label: 'c. Do you have any medical record that may influence your participation?', type: 'text' }
-        ]
+        label: 'Do you think the scope of work is related to water sector (such as water management, integrated water resources management, or river basin management)? Highlight the affinities',
+        keys: ['related_to_water_sector', 'waterSectorAffinity', 'water_sector', 'Do you think the scope of work is related to water sector (such as water management, integrated water resources management, or river basin management)? Highlight the affinities']
       },
       {
-        no: '4',
-        title: 'PERSONAL COMMITMENT (25%)',
-        weight: 25,
-        items: [
-          { id: '4a', label: 'a. What motivates you to join YEP programme?', type: 'text' },
-          { id: '4b', label: 'b. How do you think the 2 year YEP programme will support your personal and future career?', type: 'text' },
-          { id: '4c', label: 'c. What are our local water-related challenges? Describe it', type: 'text' },
-          { id: '4d', label: 'e. The YEP programme requires a significant investment of time, including (but not limited to): a 2 week of Start Training and 1 week of Return Training in the Netherlands, online modules, coaching, mentoring, and continuous self reflection alongside your regular duties. — How do you plan to manage this dual commitment?', type: 'text' },
-          { id: '4e', label: 'Will you be able to actively participate in all programme components, including training, coaching, mentoring, and international knowledge exchange?', type: 'text' }
-        ]
+        label: 'Does your organization have any works related to Nature-based Solutions (NbS) and/or Social Inclusion? Explain it',
+        keys: ['nbs_social_inclusion', 'nbsSocialInclusion', 'nbs', 'Does your organization have any works related to Nature-based Solutions (NbS) and/or Social Inclusion? Explain it']
+      },
+      {
+        label: 'Describe your educational background',
+        keys: ['educational_background', 'educationalBackground', 'describe_education', 'Describe your educational background']
+      },
+      {
+        label: 'Do you have any engagement in your social community? Explain it',
+        keys: ['social_community_engagement', 'socialCommunity', 'community_engagement', 'Do you have any engagement in your social community? Explain it']
+      },
+      {
+        label: 'Do you have any medical record that may influence your participation?',
+        keys: ['medical_record', 'medicalRecord', 'Do you have any medical record that may influence your participation?']
       }
     ];
 
-    let activeJudge = null;
-    let candidateData = loadCandidateFromUrlOrStorage();
-    let itemScores = {};
+    const MOTIVATION_QUESTIONS = [
+      {
+        label: 'What motivates you to join YEP programme?',
+        keys: ['motivation_join_yep', 'motivation', 'What motivates you to join YEP programme?']
+      },
+      {
+        label: 'How do you think the 2 year YEP programme will support your personal and future career?',
+        keys: ['support_personal_career', 'careerSupport', 'future_career', 'How do you think the 2 year YEP programme will support your personal and future career?']
+      },
+      {
+        label: 'What are our local water-related challenges? Describe it',
+        keys: ['local_water_challenges', 'localWaterChallenges', 'water_challenges', 'What are our local water-related challenges? Describe it']
+      },
+      {
+        label: 'How do you plan to manage this dual commitment?',
+        keys: ['manage_dual_commitment', 'dualCommitment', 'dual_commitment', 'How do you plan to manage this dual commitment?']
+      },
+      {
+        label: 'Will you be able to actively participate in all programme components, including training, coaching, mentoring, and international knowledge exchange?',
+        keys: ['actively_participate', 'activeParticipation', 'participate_components', 'Will you be able to actively participate in all programme components, including training, coaching, mentoring, and international knowledge exchange?']
+      }
+    ];
 
-    function loadCandidateFromUrlOrStorage() {
-      const params = new URLSearchParams(window.location.search);
-      let cached = {};
-      try {
-        cached = JSON.parse(sessionStorage.getItem(CANDIDATE_CACHE_KEY) || '{}');
-      } catch {}
-
-      return {
-        ...cached,
-        no: params.get('no') || cached.no || '',
-        name: params.get('name') || cached.name || '',
-        nip: params.get('nip') || cached.nip || '',
-        education: params.get('education') || cached.education || '',
-        job: params.get('job') || cached.job || '',
-        certificate: params.get('certificate') || cached.certificate || ''
-      };
+    function findField(row, candidateKeys) {
+      if (!row || typeof row !== 'object') return '';
+      for (const k of candidateKeys) {
+        if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== '') {
+          return String(row[k]).trim();
+        }
+      }
+      const rowEntries = Object.entries(row);
+      for (const targetKey of candidateKeys) {
+        const normTarget = targetKey.toLowerCase().replace(/[^a-z0-9]/g, '');
+        for (const [actualKey, val] of rowEntries) {
+          const normActual = actualKey.toLowerCase().replace(/[^a-z0-9]/g, '');
+          if (normActual === normTarget && val !== undefined && val !== null && String(val).trim() !== '') {
+            return String(val).trim();
+          }
+        }
+      }
+      return '';
     }
 
-    function renderCandidateInfo() {
-      document.getElementById('candidateNoTag').textContent = `Peserta #${candidateData.no || '-'}`;
-      document.getElementById('candidateNameTitle').textContent = candidateData.name || 'Nama Peserta Tidak Diketahui';
-      document.getElementById('candidateNipSub').textContent = `NIP: ${candidateData.nip || '-'}`;
-
-      document.getElementById('detailName').textContent = candidateData.name || '-';
-      document.getElementById('detailNip').textContent = candidateData.nip || '-';
-      document.getElementById('detailEducation').textContent = candidateData.education || '-';
-      document.getElementById('detailJob').textContent = candidateData.job || '-';
-
-      const certBox = document.getElementById('certLinkBox');
-      if (candidateData.certificate) {
-        certBox.innerHTML = `
-          <a href="${escapeHtml(candidateData.certificate)}" target="_blank" rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 px-4 py-2 bg-white text-[#0b5c8a] hover:bg-sky-50 rounded-md text-xs font-bold shadow-sm transition">
-            Lihat Sertifikat
-          </a>
-        `;
-      } else {
-        certBox.innerHTML = `<span class="inline-block px-3 py-1.5 rounded bg-white/15 text-sky-100 text-xs font-semibold">Tidak Ada Sertifikat</span>`;
+    function getLocalScores() {
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_SCORES_KEY) || '{}');
+      } catch {
+        return {};
       }
     }
 
-    function openJudgePickerModal() {
-      const m = document.getElementById('judgePickerModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+    function setLocalJudgeScore(uid, judgeKey, scoreObj) {
+      const current = getLocalScores();
+      if (!current[uid]) current[uid] = {};
+      current[uid][judgeKey] = scoreObj;
+      localStorage.setItem(LOCAL_SCORES_KEY, JSON.stringify(current));
     }
 
-    function closeJudgePickerModal() {
-      const m = document.getElementById('judgePickerModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+    function getCandidateUniqueId(row) {
+      return `${row.no || ''}_${row.nip || row.name || ''}`;
     }
 
-    function chooseJudge(judgeKey) {
-      activeJudge = judgeKey;
-      const label = JUDGE_NAMES[judgeKey] || judgeKey;
-      document.getElementById('activeJudgeBadge').textContent = label;
-      document.getElementById('statusJudgeText').textContent = label;
-      closeJudgePickerModal();
+    function getAverageScore(candidate) {
+      const vals = ['juri1', 'juri2', 'juri3']
+        .map(j => parseFloat(candidate._scores?.[j]?.score))
+        .filter(n => !isNaN(n));
+      if (vals.length === 0) return null;
+      const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+      return Number.isInteger(avg) ? String(avg) : avg.toFixed(1);
     }
 
-    function renderRubric() {
-      const tbody = document.getElementById('rubricBody');
-      let html = '';
-
-      SECTIONS.forEach(sec => {
-        html += `
-          <tr class="bg-sky-50/90 font-extrabold text-[#0b5c8a]">
-            <td class="py-2.5 px-3 border border-slate-200 text-center">${escapeHtml(sec.no)}</td>
-            <td colspan="6" class="py-2.5 px-4 border border-slate-200 uppercase tracking-wide text-xs sm:text-[13px]">
-              ${escapeHtml(sec.title)}
-            </td>
-            <td id="secAvg_${sec.no}" class="py-2.5 px-2 border border-slate-200 text-center text-slate-700">-</td>
-            <td id="secBobot_${sec.no}" class="py-2.5 px-2 border border-slate-200 text-center text-slate-700">-</td>
-            <td id="secFinal_${sec.no}" class="py-2.5 px-3 border border-slate-200 text-center text-[#0b5c8a] bg-sky-100/70">0,00</td>
-          </tr>
-        `;
-
-        sec.items.forEach(item => {
-          const checkedVal = Number(itemScores[item.id]);
-          const radios = [1, 2, 3, 4, 5].map(n => `
-            <td class="py-2.5 px-2 border border-slate-200 text-center align-middle">
-              <input type="radio" name="item_${item.id}" value="${n}" ${checkedVal === n ? 'checked' : ''}
-                onchange="setItemScore('${item.id}', ${n})"
-                class="w-4 h-4 accent-[#0e78a8] cursor-pointer">
-            </td>
-          `).join('');
-
-          const extraInfo = (item.type === 'cert' && candidateData.certificate)
-            ? `<div class="mt-1 text-xs text-[#0e78a8] underline"><a href="${escapeHtml(candidateData.certificate)}" target="_blank" rel="noopener noreferrer">${escapeHtml(candidateData.certificate)}</a></div>`
-            : '';
-
-          html += `
-            <tr class="hover:bg-[#f8fbfd]">
-              <td class="py-2.5 px-3 border border-slate-200 text-center text-slate-400"></td>
-              <td class="py-2.5 px-4 border border-slate-200">
-                <div class="font-semibold text-slate-800 leading-snug">${escapeHtml(item.label)}</div>
-                ${extraInfo}
-              </td>
-              ${radios}
-              <td class="py-2.5 px-2 border border-slate-200 text-center text-slate-300">-</td>
-              <td class="py-2.5 px-2 border border-slate-200 text-center text-slate-300">-</td>
-              <td class="py-2.5 px-3 border border-slate-200 text-center text-slate-300">-</td>
-            </tr>
-          `;
-        });
-      });
-
-      tbody.innerHTML = html;
-      recalculate();
+    function updateJudgeBadge() {
+      const el = document.getElementById('activeJudgeBadge');
+      el.textContent = activeJudge ? JUDGE_LABELS[activeJudge] : 'Pilih Saat Input';
     }
 
-    function setItemScore(itemId, val) {
-      itemScores[itemId] = Number(val);
-      recalculate();
-    }
+    function openJudgePickerModal(candidateIndex) {
+      pendingCandidateIndex = candidateIndex;
+      const subtitle = document.getElementById('judgeModalSubtitle');
 
-    function calculateScores() {
-      let totalFinal = 0;
-      let anyScored = false;
-      const avgs = [];
-
-      const perSection = SECTIONS.map(sec => {
-        const vals = sec.items
-          .map(it => Number(itemScores[it.id]))
-          .filter(v => !isNaN(v) && v >= 1 && v <= 5);
-
-        const has = vals.length > 0;
-        if (has) anyScored = true;
-
-        const avg = has ? (vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
-        if (has) avgs.push(avg);
-
-        const bobot = sec.weight / 5;
-        const finalScore = has ? ((avg / 5) * sec.weight) : 0;
-        totalFinal += finalScore;
-
-        return { no: sec.no, has, avg, bobot, finalScore };
-      });
-
-      const avgAll = avgs.length > 0 ? (avgs.reduce((a, b) => a + b, 0) / avgs.length) : 0;
-      return { anyScored, perSection, avgAll, totalFinal };
-    }
-
-    function formatIdNum(num) {
-      return Number(num).toFixed(2).replace('.', ',');
-    }
-
-    function recalculate() {
-      const calc = calculateScores();
-
-      calc.perSection.forEach(s => {
-        const avgEl = document.getElementById(`secAvg_${s.no}`);
-        const bobotEl = document.getElementById(`secBobot_${s.no}`);
-        const finalEl = document.getElementById(`secFinal_${s.no}`);
-
-        if (s.has) {
-          avgEl.textContent = Number.isInteger(s.avg) ? String(s.avg) : s.avg.toFixed(2).replace('.', ',');
-          bobotEl.textContent = formatIdNum(s.bobot);
-          finalEl.textContent = formatIdNum(s.finalScore);
+      ['juri1', 'juri2', 'juri3'].forEach(jKey => {
+        const previewEl = document.getElementById(`judgePreview_${jKey}`);
+        if (candidateIndex !== null && allData[candidateIndex]) {
+          const c = allData[candidateIndex];
+          const sc = c._scores?.[jKey]?.score;
+          subtitle.textContent = `Peserta: ${c.name} (${c.nip || '-'}). Pilih peran juri untuk membuka detail & input nilai.`;
+          previewEl.textContent = sc !== undefined && sc !== ''
+            ? `Sudah memberi nilai: ${sc}`
+            : 'Belum memberi nilai untuk peserta ini';
         } else {
-          avgEl.textContent = '-';
-          bobotEl.textContent = '-';
-          finalEl.textContent = '0,00';
+          subtitle.textContent = 'Pilih peran juri aktif yang akan digunakan saat membuka data peserta.';
+          previewEl.textContent = 'Siap digunakan untuk penilaian';
         }
       });
 
-      document.getElementById('footAvg').textContent = calc.anyScored ? formatIdNum(calc.avgAll) : '-';
-      document.getElementById('footFinal').textContent = formatIdNum(calc.totalFinal);
-      document.getElementById('statusFinalText').textContent = formatIdNum(calc.totalFinal);
+      const modal = document.getElementById('judgeModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
     }
 
-    async function submitScoreToSheet(e) {
-      e.preventDefault();
-      const msgEl = document.getElementById('saveStatusMsg');
-
-      if (!activeJudge) {
-        openJudgePickerModal();
-        return;
+    function closeJudgeModal() {
+      const modal = document.getElementById('judgeModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (activeCandidateIndex === null) {
+        document.body.style.overflow = '';
       }
+    }
 
-      const calc = calculateScores();
-      if (!calc.anyScored) {
-        msgEl.className = 'text-xs mt-1 text-rose-600 font-semibold block';
-        msgEl.textContent = 'Pilih minimal satu nilai (1–5) pada tabel sebelum menyimpan.';
-        return;
+    function selectJudge(judgeKey) {
+      activeJudge = judgeKey;
+      updateJudgeBadge();
+      const targetIdx = pendingCandidateIndex;
+      pendingCandidateIndex = null;
+      closeJudgeModal();
+
+      if (targetIdx !== null) {
+        openDetailModal(targetIdx);
       }
+    }
 
-      const btn = document.getElementById('btnSubmitScore');
-      btn.disabled = true;
-      btn.textContent = 'Menyimpan...';
+    function switchJudgeFromDetail() {
+      if (activeCandidateIndex === null) return;
+      openJudgePickerModal(activeCandidateIndex);
+    }
+
+    async function fetchData() {
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="7" class="py-12 text-center text-slate-400">
+            <div class="inline-block animate-spin rounded-full h-6 w-6 border-2 border-slate-200 border-t-[#0e78a8] mb-2"></div>
+            <p>Memuat data dari spreadsheet...</p>
+          </td>
+        </tr>
+      `;
 
       try {
-        const payload = new URLSearchParams({
+        const response = await fetch(SCRIPT_URL);
+        const json = await response.json();
+
+        if (json.status === 'success') {
+          const localScores = getLocalScores();
+
+          allData = json.data.map((item, idx) => {
+            const uid = getCandidateUniqueId(item);
+            const loc = localScores[uid] || {};
+
+            const scoresObj = {};
+            ['juri1', 'juri2', 'juri3'].forEach(jKey => {
+              const sVal = item[`nilai_${jKey}`] ?? item[`${jKey}_nilai`] ?? item[jKey] ?? '';
+              const nVal = item[`catatan_${jKey}`] ?? item[`${jKey}_catatan`] ?? '';
+              const hasServerScore = sVal !== '' && sVal !== null && sVal !== undefined;
+
+              scoresObj[jKey] = {
+                score: hasServerScore ? String(sVal) : (loc[jKey]?.score ?? ''),
+                note: nVal !== '' && nVal !== null && nVal !== undefined ? String(nVal) : (loc[jKey]?.note ?? '')
+              };
+            });
+
+            return {
+              ...item,
+              _index: idx,
+              _uid: uid,
+              _scores: scoresObj
+            };
+          });
+
+          updateStats(allData);
+          filterData();
+        } else {
+          throw new Error(json.message || 'Gagal mengambil data');
+        }
+      } catch (err) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-10 text-center text-rose-600">
+              <p class="font-semibold">Terjadi kesalahan saat memuat data</p>
+              <p class="text-xs text-slate-400 mt-1">${escapeHtml(err.message)}</p>
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    function updateStats(data) {
+      const total = data.length;
+      const ready = data.filter(item => item.certificate).length;
+      const empty = total - ready;
+      const scored = data.filter(item => getAverageScore(item) !== null).length;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statCertReady').textContent = ready;
+      document.getElementById('statCertEmpty').textContent = empty;
+      document.getElementById('statScored').textContent = scored;
+    }
+
+    function renderTable(data) {
+      document.getElementById('showingInfo').textContent = `Menampilkan ${data.length} dari ${allData.length} data`;
+
+      if (data.length === 0) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-10 text-center text-slate-400">
+              Tidak ada data yang cocok dengan pencarian atau filter Anda.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tableBody.innerHTML = data.map(row => {
+        const certButton = row.certificate
+          ? `<a href="${escapeHtml(row.certificate)}" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0e78a8] hover:bg-[#09597d] text-white rounded-md text-xs font-semibold transition shadow-2xs">
+               Lihat
+             </a>`
+          : `<span class="inline-block px-2.5 py-1 bg-slate-100 text-slate-400 rounded-md text-xs font-medium">Tidak ada</span>`;
+
+        const avgScore = getAverageScore(row);
+        const judgeCount = ['juri1', 'juri2', 'juri3'].filter(j => row._scores?.[j]?.score !== '').length;
+
+        const actionCell = avgScore !== null
+          ? `<div class="inline-flex items-center gap-1.5">
+               <span class="px-2 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 font-extrabold text-xs" title="Rata-rata dari ${judgeCount} juri">
+                 ${escapeHtml(avgScore)} <span class="font-semibold text-[10px] text-emerald-600">(${judgeCount}/3)</span>
+               </span>
+               <button onclick="openJudgePickerModal(${row._index})"
+                 class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md text-xs font-semibold transition cursor-pointer">
+                 Input/Edit
+               </button>
+             </div>`
+          : `<button onclick="openJudgePickerModal(${row._index})"
+               class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-xs font-semibold transition shadow-2xs cursor-pointer">
+               Input Nilai
+             </button>`;
+
+        return `
+          <tr class="hover:bg-[#f2f8fb] transition-colors">
+            <td class="py-3.5 px-4 text-center text-slate-500 font-semibold">${escapeHtml(String(row.no))}</td>
+            <td class="py-3.5 px-4 font-bold text-slate-800">${escapeHtml(row.name)}</td>
+            <td class="py-3.5 px-4 text-slate-600 font-mono text-xs">${escapeHtml(row.nip)}</td>
+            <td class="py-3.5 px-4 text-slate-600">${escapeHtml(row.education)}</td>
+            <td class="py-3.5 px-4 text-slate-600">${escapeHtml(row.job)}</td>
+            <td class="py-3.5 px-4 text-center">${certButton}</td>
+            <td class="py-3.5 px-4 text-center">${actionCell}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openDetailModal(index) {
+      const candidate = allData[index];
+      if (!candidate) return;
+      if (!activeJudge) {
+        openJudgePickerModal(index);
+        return;
+      }
+
+      activeCandidateIndex = index;
+      const judgeName = JUDGE_LABELS[activeJudge];
+
+      document.getElementById('modalBadgeNo').textContent = `Peserta #${candidate.no || (index + 1)}`;
+      document.getElementById('modalJudgeRoleBadge').textContent = judgeName;
+      document.getElementById('formJudgeLabel').textContent = judgeName;
+      document.getElementById('modalName').textContent = candidate.name || '-';
+      document.getElementById('modalNip').textContent = `NIP: ${candidate.nip || '-'}`;
+
+      // Rekap nilai 3 juri di dalam modal
+      ['juri1', 'juri2', 'juri3'].forEach(jKey => {
+        const valEl = document.getElementById(`recapVal_${jKey}`);
+        const boxEl = document.getElementById(`recapBox_${jKey}`);
+        const sc = candidate._scores?.[jKey]?.score;
+        valEl.textContent = sc !== undefined && sc !== '' ? sc : 'Belum ada';
+
+        if (jKey === activeJudge) {
+          boxEl.className = 'p-2.5 rounded-lg bg-sky-50 border-2 border-[#0e78a8]';
+        } else {
+          boxEl.className = 'p-2.5 rounded-lg bg-slate-50 border border-slate-200';
+        }
+      });
+
+      // Profil Utama
+      document.getElementById('infoName').textContent = candidate.name || '-';
+      document.getElementById('infoNip').textContent = candidate.nip || '-';
+      document.getElementById('infoEducation').textContent = candidate.education || '-';
+      document.getElementById('infoJob').textContent = candidate.job || '-';
+
+      const infoCertText = document.getElementById('infoCertText');
+      const infoCertAction = document.getElementById('infoCertAction');
+      if (candidate.certificate) {
+        infoCertText.textContent = 'Dokumen sertifikat tersedia dan dapat dibuka pada tab baru.';
+        infoCertAction.innerHTML = `
+          <a href="${escapeHtml(candidate.certificate)}" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0e78a8] hover:bg-[#09597d] text-white rounded-md text-xs font-semibold transition shadow-2xs">
+            Buka Sertifikat
+          </a>
+        `;
+      } else {
+        infoCertText.textContent = 'Kandidat belum melampirkan tautan sertifikat.';
+        infoCertAction.innerHTML = `<span class="inline-block px-3 py-1 bg-slate-200/70 text-slate-500 rounded-md text-xs font-semibold">Tidak Ada File</span>`;
+      }
+
+      renderQuestionList('experienceQuestionsContainer', EXPERIENCE_QUESTIONS, candidate);
+      renderQuestionList('motivationQuestionsContainer', MOTIVATION_QUESTIONS, candidate);
+
+      // Isi nilai sesuai juri aktif
+      const currentJudgeScoreObj = candidate._scores?.[activeJudge] || { score: '', note: '' };
+      document.getElementById('inputNilai').value = currentJudgeScoreObj.score || '';
+      document.getElementById('inputCatatan').value = currentJudgeScoreObj.note || '';
+
+      const feedbackEl = document.getElementById('saveFeedback');
+      feedbackEl.classList.add('hidden');
+      feedbackEl.textContent = '';
+
+      const modal = document.getElementById('detailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function renderQuestionList(containerId, questions, candidate) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = questions.map((q, i) => {
+        const answer = findField(candidate, q.keys);
+        const answerHtml = answer
+          ? `<p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line mt-1.5">${escapeHtml(answer)}</p>`
+          : `<p class="text-xs italic text-slate-400 mt-1.5">Belum ada jawaban / data tidak tersedia pada kolom.</p>`;
+
+        return `
+          <div class="p-3.5 rounded-lg bg-[#f8fbfd] border border-slate-200/80">
+            <div class="flex items-start gap-2.5">
+              <span class="shrink-0 w-5 h-5 rounded-full bg-[#0e78a8]/10 text-[#0b5c8a] font-bold text-[11px] flex items-center justify-center mt-0.5">
+                ${i + 1}
+              </span>
+              <div class="flex-1">
+                <p class="text-xs sm:text-[13px] font-bold text-slate-800 leading-snug">${escapeHtml(q.label)}</p>
+                ${answerHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      activeCandidateIndex = null;
+    }
+
+    async function saveCandidateScore(event) {
+      event.preventDefault();
+      if (activeCandidateIndex === null || !activeJudge) return;
+
+      const candidate = allData[activeCandidateIndex];
+      const nilaiVal = document.getElementById('inputNilai').value.trim();
+      const catatanVal = document.getElementById('inputCatatan').value.trim();
+      const btnSave = document.getElementById('btnSaveScore');
+      const feedbackEl = document.getElementById('saveFeedback');
+
+      if (nilaiVal === '') return;
+
+      btnSave.disabled = true;
+      btnSave.innerHTML = `
+        <span class="inline-block animate-spin rounded-full h-3.5 w-3.5 border-2 border-white/40 border-t-white"></span>
+        Menyimpan ke Sheet...
+      `;
+
+      candidate._scores[activeJudge] = { score: nilaiVal, note: catatanVal };
+      setLocalJudgeScore(candidate._uid, activeJudge, { score: nilaiVal, note: catatanVal });
+
+      try {
+        // Kirim sebagai form-urlencoded agar Apps Script e.parameter terbaca konsisten
+        const formBody = new URLSearchParams({
           action: 'saveScore',
           juri: activeJudge,
-          no: String(candidateData.no || ''),
-          name: String(candidateData.name || ''),
-          nip: String(candidateData.nip || ''),
-          nilai: calc.totalFinal.toFixed(2),
-          detail_items: JSON.stringify(itemScores)
+          no: String(candidate.no ?? ''),
+          nip: String(candidate.nip ?? ''),
+          name: String(candidate.name ?? ''),
+          nilai: nilaiVal,
+          catatan: catatanVal
         });
 
-        await fetch(PENILAIAN_SCRIPT_URL, {
+        await fetch(SCRIPT_URL, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-          body: payload.toString()
+          body: formBody.toString()
         });
 
-        msgEl.className = 'text-xs mt-1 text-emerald-700 font-semibold block';
-        msgEl.textContent = `Nilai ${formatIdNum(calc.totalFinal)} (${JUDGE_NAMES[activeJudge]}) berhasil dikirim ke spreadsheet.`;
+        updateStats(allData);
+        filterData();
+
+        feedbackEl.className = 'text-xs mt-2 text-emerald-700 font-semibold block';
+        feedbackEl.textContent = `Nilai ${JUDGE_LABELS[activeJudge]} (${nilaiVal}) untuk ${candidate.name} berhasil dikirim ke Google Sheets.`;
+
+        setTimeout(() => {
+          closeDetailModal();
+        }, 700);
       } catch (err) {
-        msgEl.className = 'text-xs mt-1 text-rose-600 font-semibold block';
-        msgEl.textContent = `Gagal mengirim ke spreadsheet: ${err.message}`;
+        updateStats(allData);
+        filterData();
+        feedbackEl.className = 'text-xs mt-2 text-amber-700 font-semibold block';
+        feedbackEl.textContent = `Tersimpan lokal (${err.message}).`;
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Simpan ke Spreadsheet';
+        btnSave.disabled = false;
+        btnSave.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+          </svg>
+          Simpan Nilai
+        `;
       }
+    }
+
+    function filterData() {
+      const keyword = searchInput.value.toLowerCase().trim();
+      const statusCert = certFilter.value;
+      const statusScore = scoreFilter.value;
+
+      const filtered = allData.filter(item => {
+        const matchKeyword =
+          (item.name || '').toLowerCase().includes(keyword) ||
+          (item.nip || '').toLowerCase().includes(keyword) ||
+          (item.education || '').toLowerCase().includes(keyword) ||
+          (item.job || '').toLowerCase().includes(keyword);
+
+        const matchCert =
+          statusCert === 'all' ||
+          (statusCert === 'available' && item.certificate !== null && item.certificate !== '') ||
+          (statusCert === 'unavailable' && (!item.certificate));
+
+        const hasScore = getAverageScore(item) !== null;
+        const matchScore =
+          statusScore === 'all' ||
+          (statusScore === 'scored' && hasScore) ||
+          (statusScore === 'unscored' && !hasScore);
+
+        return matchKeyword && matchCert && matchScore;
+      });
+
+      renderTable(filtered);
     }
 
     function escapeHtml(text) {
@@ -472,10 +907,28 @@
       return div.innerHTML;
     }
 
-    renderCandidateInfo();
-    renderRubric();
-    // Munculkan pilihan Juri 1 / Juri 2 / Juri 3 saat halaman penilaian dibuka
-    openJudgePickerModal();
+    document.getElementById('detailModal').addEventListener('click', function (e) {
+      if (e.target === this) closeDetailModal();
+    });
+    document.getElementById('judgeModal').addEventListener('click', function (e) {
+      if (e.target === this) closeJudgeModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        if (!document.getElementById('judgeModal').classList.contains('hidden')) {
+          closeJudgeModal();
+        } else if (!document.getElementById('detailModal').classList.contains('hidden')) {
+          closeDetailModal();
+        }
+      }
+    });
+
+    searchInput.addEventListener('input', filterData);
+    certFilter.addEventListener('change', filterData);
+    scoreFilter.addEventListener('change', filterData);
+
+    updateJudgeBadge();
+    fetchData();
   </script>
 </body>
 </html>
